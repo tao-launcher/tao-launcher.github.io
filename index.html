@@ -1,0 +1,1605 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Tao · 万物由此入 — macOS 原生键盘启动器</title>
+  <meta name="description" content="Tao 是面向 macOS 14+ 的原生键盘启动器。一个全局热键唤出唯一浮层入口，统一检索应用、插件、文件、命令与剪贴板历史。">
+  <link rel="icon" type="image/png" href="./assets/tao-icon.png">
+  <style>
+    :root {
+      --accent: #e45d47;
+      --accent-soft: #ee6851;
+      --accent-tint: rgba(228, 93, 71, 0.13);
+      --accent-border: rgba(238, 104, 81, 0.30);
+
+      /* Dark — Tao Apple Neutral Obsidian */
+      --bg: #08080a;
+      --bg-card: rgba(255, 255, 255, 0.032);
+      --bg-card-hover: rgba(255, 255, 255, 0.052);
+      --nav-bg: rgba(10, 10, 13, 0.72);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+
+      --text: rgba(255, 255, 255, 0.94);
+      --text-secondary: rgba(255, 255, 255, 0.66);
+      --text-muted: rgba(255, 255, 255, 0.44);
+
+      --btn-primary-bg: #f4f4f6;
+      --btn-primary-text: #0c0d10;
+      --btn-primary-hover: #ffffff;
+      --btn-secondary-bg: rgba(255, 255, 255, 0.06);
+      --btn-secondary-hover: rgba(255, 255, 255, 0.11);
+
+      --panel-tint: rgba(26, 27, 31, 0.78);
+      --panel-rim:
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.24),
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.11);
+      --panel-shadow: 0 36px 90px rgba(0, 0, 0, 0.62), 0 8px 24px rgba(0, 0, 0, 0.36);
+      --divider: rgba(255, 255, 255, 0.08);
+      --footer-bg: rgba(0, 0, 0, 0.20);
+      --pill-bg: rgba(255, 255, 255, 0.07);
+      --pill-border: rgba(255, 255, 255, 0.11);
+      --hover-bg: rgba(255, 255, 255, 0.06);
+      --selected-bg: rgba(255, 255, 255, 0.13);
+      --kbd-bg: rgba(255, 255, 255, 0.07);
+      --kbd-border: rgba(255, 255, 255, 0.12);
+      --kbd-text: rgba(255, 255, 255, 0.78);
+      --code-bg: #0c0d10;
+      --orb-opacity: 0.42;
+
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+        "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f6f7;
+      --bg-card: rgba(255, 255, 255, 0.82);
+      --bg-card-hover: #ffffff;
+      --nav-bg: rgba(246, 246, 247, 0.78);
+      --border: rgba(15, 17, 21, 0.09);
+      --border-strong: rgba(15, 17, 21, 0.16);
+
+      --text: #111216;
+      --text-secondary: rgba(17, 18, 22, 0.66);
+      --text-muted: rgba(17, 18, 22, 0.45);
+
+      --btn-primary-bg: #111216;
+      --btn-primary-text: #f8f8fa;
+      --btn-primary-hover: #25272d;
+      --btn-secondary-bg: rgba(17, 18, 22, 0.05);
+      --btn-secondary-hover: rgba(17, 18, 22, 0.09);
+
+      --panel-tint: rgba(250, 250, 252, 0.84);
+      --panel-rim:
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.94),
+        inset 0 0 0 0.5px rgba(0, 0, 0, 0.10);
+      --panel-shadow: 0 32px 80px rgba(17, 18, 22, 0.16), 0 6px 20px rgba(17, 18, 22, 0.08);
+      --divider: rgba(0, 0, 0, 0.075);
+      --footer-bg: rgba(0, 0, 0, 0.03);
+      --pill-bg: rgba(0, 0, 0, 0.045);
+      --pill-border: rgba(0, 0, 0, 0.09);
+      --hover-bg: rgba(0, 0, 0, 0.04);
+      --selected-bg: rgba(0, 0, 0, 0.085);
+      --kbd-bg: rgba(0, 0, 0, 0.05);
+      --kbd-border: rgba(0, 0, 0, 0.11);
+      --kbd-text: rgba(17, 18, 22, 0.72);
+      --code-bg: #f1f2f5;
+      --orb-opacity: 0.24;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Ambient background */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient::before {
+      content: "";
+      position: absolute;
+      top: -220px;
+      left: 50%;
+      width: 960px;
+      height: 560px;
+      transform: translateX(-50%);
+      background: radial-gradient(
+        ellipse at center,
+        rgba(238, 104, 81, 0.18) 0%,
+        rgba(120, 126, 142, 0.12) 40%,
+        transparent 72%
+      );
+      opacity: var(--orb-opacity);
+      filter: blur(40px);
+    }
+
+    .ambient::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(128, 128, 140, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(128, 128, 140, 0.045) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, transparent 460px);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.55) 0%, transparent 460px);
+    }
+
+    main, header, footer { position: relative; z-index: 1; }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      border-bottom: 0.5px solid var(--border);
+      background: var(--nav-bg);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+    }
+
+    .nav-inner {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-size: 16px;
+      flex: none;
+    }
+
+    .brand svg { width: 28px; height: 28px; display: block; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: none;
+    }
+
+    .icon-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 9px;
+      border: 0.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--btn-secondary-bg);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--btn-secondary-hover);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn {
+      height: 44px;
+      padding: 0 22px;
+      border-radius: 11px;
+      font-size: 14.5px;
+      font-weight: 550;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0.5px solid transparent;
+      transition: transform 120ms ease, background 150ms ease, border-color 150ms ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-sm { height: 32px; padding: 0 13px; border-radius: 8px; font-size: 13px; }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+    }
+
+    .btn-primary:hover { background: var(--btn-primary-hover); }
+
+    .btn-secondary {
+      background: var(--btn-secondary-bg);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--btn-secondary-hover);
+      border-color: var(--border-strong);
+    }
+
+    .stroke-icon {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+
+    /* Hero */
+    .hero { padding: 68px 0 56px; text-align: center; }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 0.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      box-shadow: 0 0 10px rgba(238, 104, 81, 0.7);
+    }
+
+    .hero-icon {
+      width: 76px;
+      height: 76px;
+      margin: 26px auto 18px;
+      display: block;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(40px, 6.2vw, 66px);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      font-weight: 680;
+    }
+
+    .hero-subtitle {
+      margin: 14px auto 0;
+      font-size: clamp(19px, 2.4vw, 24px);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text-secondary);
+    }
+
+    .hero-lead {
+      margin: 14px auto 0;
+      max-width: 600px;
+      font-size: 15.5px;
+      color: var(--text-muted);
+    }
+
+    .hero-cta {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-note {
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Interactive Panel Mockup */
+    .stage { margin: 44px auto 0; max-width: 760px; text-align: left; }
+
+    .demo-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .demo-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 0.5px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+
+    .demo-chip:hover { color: var(--text); border-color: var(--border-strong); }
+
+    .demo-chip.active {
+      background: var(--accent-tint);
+      border-color: var(--accent-border);
+      color: var(--text);
+    }
+
+    .launcher-panel {
+      border-radius: 16px;
+      background: var(--panel-tint);
+      box-shadow: var(--panel-rim), var(--panel-shadow);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      overflow: hidden;
+    }
+
+    .launcher-input-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px 18px;
+      border-bottom: 0.5px solid var(--divider);
+    }
+
+    .launcher-search-icon { width: 19px; height: 19px; color: var(--text-muted); }
+
+    .launcher-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 19px;
+      font-weight: 430;
+      letter-spacing: -0.015em;
+    }
+
+    .launcher-input::placeholder { color: var(--text-muted); }
+
+    .scope-pill {
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 0.5px solid var(--pill-border);
+      background: var(--pill-bg);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .launcher-body { padding: 14px 16px 12px; min-height: 224px; }
+
+    .panel-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px 8px;
+      font-size: 11px;
+      font-weight: 550;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .app-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 4px 7px;
+      border-radius: 10px;
+      border: 0.5px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      transition: background 110ms ease, border-color 110ms ease;
+    }
+
+    .app-tile:hover { background: var(--hover-bg); color: var(--text); }
+
+    .app-tile.selected {
+      background: var(--selected-bg);
+      border-color: var(--pill-border);
+      color: var(--text);
+    }
+
+    .app-icon-img {
+      width: 48px;
+      height: 48px;
+      display: block;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .app-name {
+      font-size: 11px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 0.5px solid transparent;
+      color: var(--text-secondary);
+      transition: background 110ms ease;
+    }
+
+    .result-row.selected {
+      background: var(--selected-bg);
+      border-color: var(--pill-border);
+      color: var(--text);
+    }
+
+    .row-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      border: 0.5px solid var(--pill-border);
+      background: var(--pill-bg);
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      flex: none;
+    }
+
+    .row-badge.accent {
+      background: var(--accent-tint);
+      border-color: var(--accent-border);
+      color: var(--accent-soft);
+    }
+
+    .row-main { min-width: 0; flex: 1; }
+
+    .row-title {
+      font-size: 13.5px;
+      font-weight: 520;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-hint { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; flex: none; }
+
+    .launcher-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 16px;
+      border-top: 0.5px solid var(--divider);
+      background: var(--footer-bg);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .hint-group { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .hint-item { display: inline-flex; align-items: center; gap: 5px; }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 5px;
+      border: 0.5px solid var(--kbd-border);
+      background: var(--kbd-bg);
+      color: var(--kbd-text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .demo-empty {
+      padding: 56px 12px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Metrics strip */
+    .metrics {
+      margin: 56px 0 0;
+      padding: 26px 0;
+      border-top: 0.5px solid var(--border);
+      border-bottom: 0.5px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 28px;
+      font-weight: 660;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-label { margin-top: 4px; font-size: 12.5px; color: var(--text-muted); }
+
+    /* Sections */
+    .section { padding: 84px 0 0; }
+
+    .section-head { max-width: 620px; margin: 0 auto 44px; text-align: center; }
+
+    .section-kicker {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-soft);
+    }
+
+    h2 {
+      margin: 10px 0 0;
+      font-size: clamp(28px, 4vw, 38px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 650;
+    }
+
+    .section-desc { margin: 12px 0 0; font-size: 15px; color: var(--text-secondary); }
+
+    /* Bento Grid */
+    .bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+
+    .card {
+      padding: 24px;
+      border-radius: 16px;
+      border: 0.5px solid var(--border);
+      background: var(--bg-card);
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .card:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+    .card-wide { grid-column: span 2; }
+
+    .card-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 0.5px solid var(--border);
+      background: var(--pill-bg);
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .card-icon svg { width: 18px; height: 18px; }
+    .card h3 { margin: 0; font-size: 16.5px; font-weight: 600; letter-spacing: -0.015em; }
+    .card p { margin: 8px 0 0; font-size: 13.5px; color: var(--text-secondary); line-height: 1.6; }
+
+    .card-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .version-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 0.5px solid var(--accent-border);
+      background: var(--accent-tint);
+      color: var(--accent-soft);
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .intent-tags { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .intent-tag {
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 0.5px solid var(--border);
+      background: var(--pill-bg);
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Dynamic plugins grid */
+    .plugins-live-wrap { margin-top: 16px; }
+
+    .plugins-live-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .plugins-live-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .plugin-item-card {
+      padding: 16px 18px;
+      border-radius: 13px;
+      border: 0.5px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .plugin-item-card .plugin-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .plugin-item-card strong { font-size: 14px; font-weight: 600; }
+
+    .plugin-item-card p {
+      margin: 6px 0 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Shortcuts grid */
+    .shortcuts-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+    .shortcut-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 0.5px solid var(--border);
+      background: var(--bg-card);
+      font-size: 13.5px;
+    }
+
+    .shortcut-item span { color: var(--text-secondary); }
+    .shortcut-keys { display: inline-flex; gap: 4px; flex: none; }
+
+    /* Plugin Ecosystem split */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+
+    .code-card {
+      border-radius: 16px;
+      border: 0.5px solid var(--border);
+      background: var(--code-bg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 0.5px solid var(--border);
+      font-family: "SF Mono", Menlo, monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      overflow-x: auto;
+    }
+
+    .tok-k { color: var(--accent-soft); }
+    .tok-s { color: var(--text); }
+
+    .plugin-list { display: flex; flex-direction: column; gap: 12px; justify-content: space-between; }
+
+    /* Privacy callout */
+    .privacy-box {
+      padding: 32px;
+      border-radius: 20px;
+      border: 0.5px solid var(--border);
+      background: var(--bg-card);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .privacy-points { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+
+    .privacy-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .privacy-check {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      border-radius: 999px;
+      background: var(--accent-tint);
+      border: 0.5px solid var(--accent-border);
+      color: var(--accent-soft);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      flex: none;
+    }
+
+    /* Final CTA */
+    .cta-box {
+      margin: 84px 0 64px;
+      padding: 56px 24px;
+      border-radius: 22px;
+      border: 0.5px solid var(--border);
+      background:
+        radial-gradient(ellipse 60% 80% at 50% 0%, rgba(238, 104, 81, 0.14), transparent 70%),
+        var(--bg-card);
+      text-align: center;
+    }
+
+    .cta-box h2 { margin: 0; }
+    .cta-box p { margin: 12px auto 0; max-width: 480px; font-size: 14.5px; color: var(--text-secondary); }
+
+    /* Footer */
+    footer {
+      border-top: 0.5px solid var(--border);
+      padding: 28px 0 42px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card-wide { grid-column: span 2; }
+      .shortcuts-grid, .plugins-live-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split, .privacy-box { grid-template-columns: 1fr; }
+      .app-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      .container { padding: 0 16px; }
+      .hero { padding: 48px 0 40px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bento, .shortcuts-grid, .plugins-live-grid { grid-template-columns: 1fr; }
+      .card-wide { grid-column: span 1; }
+      .launcher-footer { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <!-- Reusable Tao brand icon (derived from design/icons/icon-dark.svg) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <clipPath id="tao-clip"><path d="M 381.777 100 L 642.223 100 C 771.444 100, 800.836 108.142, 825.924 121.425 A 184.329 184.329 0 0 1 902.575 198.076 C 915.858 223.164, 924 252.556, 924 381.777 L 924 642.223 C 924 771.444, 915.858 800.836, 902.575 825.924 A 184.329 184.329 0 0 1 825.924 902.575 C 800.836 915.858, 771.444 924, 642.223 924 L 381.777 924 C 252.556 924, 223.164 915.858, 198.076 902.575 A 184.329 184.329 0 0 1 121.425 825.924 C 108.142 800.836, 100 771.444, 100 642.223 L 100 381.777 C 100 252.556, 108.142 223.164, 121.425 198.076 A 184.329 184.329 0 0 1 198.076 121.425 C 223.164 108.142, 252.556 100, 381.777 100 Z"/></clipPath>
+      <linearGradient id="tao-bg" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#19191d"/>
+        <stop offset="55%" stop-color="#0e0e11"/>
+        <stop offset="100%" stop-color="#060608"/>
+      </linearGradient>
+      <linearGradient id="tao-lintel" x1="512" y1="300" x2="512" y2="380" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#EE6851"/>
+        <stop offset="100%" stop-color="#DC523B"/>
+      </linearGradient>
+      <symbol id="tao-logo" viewBox="80 80 864 864">
+        <path d="M 381.777 100 L 642.223 100 C 771.444 100, 800.836 108.142, 825.924 121.425 A 184.329 184.329 0 0 1 902.575 198.076 C 915.858 223.164, 924 252.556, 924 381.777 L 924 642.223 C 924 771.444, 915.858 800.836, 902.575 825.924 A 184.329 184.329 0 0 1 825.924 902.575 C 800.836 915.858, 771.444 924, 642.223 924 L 381.777 924 C 252.556 924, 223.164 915.858, 198.076 902.575 A 184.329 184.329 0 0 1 121.425 825.924 C 108.142 800.836, 100 771.444, 100 642.223 L 100 381.777 C 100 252.556, 108.142 223.164, 121.425 198.076 A 184.329 184.329 0 0 1 198.076 121.425 C 223.164 108.142, 252.556 100, 381.777 100 Z" fill="url(#tao-bg)" stroke="rgba(255,255,255,0.18)" stroke-width="5"/>
+        <g clip-path="url(#tao-clip)">
+          <path d="M 362 344 V 720 M 662 344 V 720" fill="none" stroke="#FFFFFF" stroke-width="80" stroke-linecap="round"/>
+          <path d="M 332 340 H 692" fill="none" stroke="url(#tao-lintel)" stroke-width="80" stroke-linecap="round"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="Tao Home">
+        <svg aria-hidden="true"><use href="#tao-logo"/></svg>
+        <span>Tao</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features" data-i18n="nav_features">特性</a>
+        <a href="#shortcuts" data-i18n="nav_shortcuts">快捷键</a>
+        <a href="#plugins" data-i18n="nav_plugins">插件生态</a>
+        <a href="#privacy" data-i18n="nav_privacy">隐私</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="lang-toggle" type="button" aria-label="Switch language">EN</button>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle theme">
+          <svg class="stroke-icon" viewBox="0 0 24 24" id="theme-icon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <a class="icon-btn" href="https://github.com/tao-launcher/tao-launcher" target="_blank" rel="noreferrer" aria-label="GitHub">
+          <svg class="stroke-icon" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.19-3.37-1.19-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.35 1.09 2.92.83.09-.65.35-1.09.64-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.71.12 2.51.34 1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+        </a>
+        <a class="btn btn-primary btn-sm" data-download-link href="https://github.com/tao-launcher/tao-launcher/releases/latest" target="_blank" rel="noreferrer" data-i18n="nav_download">下载</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span data-i18n="hero_eyebrow">macOS 14+ · Universal (Apple Silicon &amp; Intel) · Apache-2.0</span>
+        </div>
+
+        <svg class="hero-icon" aria-hidden="true"><use href="#tao-logo"/></svg>
+
+        <h1 data-i18n="hero_title">万物由此入</h1>
+        <p class="hero-subtitle" data-i18n="hero_subtitle">出现、完成、消失。</p>
+        <p class="hero-lead" data-i18n="hero_lead">
+          Tao 是面向 macOS 14+ 的原生键盘启动器。一个全局热键唤出唯一浮层入口，统一检索应用、插件、文件、命令与剪贴板历史；插件在同一面板内运行，Esc 即返。
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" data-download-link href="https://github.com/tao-launcher/tao-launcher/releases/latest" target="_blank" rel="noreferrer">
+            <svg class="stroke-icon" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
+            <span data-i18n="cta_download">免费下载 macOS 版</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/tao-launcher/tao-launcher" target="_blank" rel="noreferrer">
+            <span data-i18n="cta_source">查看 GitHub 源码</span>
+            <svg class="stroke-icon" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+        </div>
+        <p class="hero-note" id="tao-version-note">
+          v0.4.7 · 约 4.3 MB · 当前 DMG 为 ad-hoc 临时签名，未经 Apple 公证
+        </p>
+
+        <!-- Interactive Launcher Demo -->
+        <div class="stage">
+          <div class="demo-chips" role="tablist" aria-label="Interactive demo presets">
+            <button class="demo-chip active" type="button" data-preset="" data-i18n="chip_apps">常用应用</button>
+            <button class="demo-chip" type="button" data-preset="wx" data-i18n="chip_pinyin">拼音检索 “wx”</button>
+            <button class="demo-chip" type="button" data-preset='{"a":1}' data-i18n="chip_json">智能推断 JSON</button>
+            <button class="demo-chip" type="button" data-preset="100*200" data-i18n="chip_math">算式推断</button>
+            <button class="demo-chip" type="button" data-preset="> " data-i18n="chip_cmd">命令 “&gt;”</button>
+            <button class="demo-chip" type="button" data-preset="readme" data-i18n="chip_file">文件检索</button>
+          </div>
+
+          <div class="launcher-panel">
+            <div class="launcher-input-row">
+              <svg class="stroke-icon launcher-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6 20.5 20.5"/>
+              </svg>
+              <input
+                id="demo-input"
+                class="launcher-input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="试试输入 saf、wx、{&quot;a&quot;:1}、100*200 或 >"
+                aria-label="Tao interactive search preview"
+              >
+              <span class="scope-pill" id="demo-scope">全部</span>
+            </div>
+
+            <div class="launcher-body" id="demo-body"></div>
+
+            <div class="launcher-footer">
+              <div class="hint-group">
+                <span class="hint-item"><kbd>↑</kbd><kbd>↓</kbd><span data-i18n="hint_move">选择</span></span>
+                <span class="hint-item"><kbd>↩</kbd><span data-i18n="hint_open">打开</span></span>
+                <span class="hint-item"><kbd>⌘/</kbd><span data-i18n="hint_scope">范围</span></span>
+                <span class="hint-item"><kbd>⌘,</kbd><span data-i18n="hint_settings">设置</span></span>
+                <span class="hint-item"><kbd>⎋</kbd><span data-i18n="hint_esc">收起</span></span>
+              </div>
+              <span id="demo-status">本地优先 · 128 个应用已索引</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics -->
+    <section class="container">
+      <div class="metrics">
+        <div>
+          <div class="metric-val" id="metric-dmg-size">~4.3 MB</div>
+          <div class="metric-label" data-i18n="m_size">macOS 安装包体积</div>
+        </div>
+        <div>
+          <div class="metric-val">⌥ Space</div>
+          <div class="metric-label" data-i18n="m_hotkey">随叫随到全局热键</div>
+        </div>
+        <div>
+          <div class="metric-val">0</div>
+          <div class="metric-label" data-i18n="m_telemetry">账号、追踪与遥测</div>
+        </div>
+        <div>
+          <div class="metric-val">100%</div>
+          <div class="metric-label" data-i18n="m_local">本地 SQLite 优先存储</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="feat_kicker">FEATURES</div>
+          <h2 data-i18n="feat_title">克制、原生、为键盘而生</h2>
+          <p class="section-desc" data-i18n="feat_desc">去掉多余面板与账号体系，只保留 macOS 每天最高频的五个动作。</p>
+        </div>
+
+        <div class="bento">
+          <article class="card card-wide">
+            <div class="card-icon">
+              <svg class="stroke-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M3 9h18"/><circle cx="7" cy="7" r="0.7" fill="currentColor" stroke="none"/></svg>
+            </div>
+            <h3 data-i18n="f1_title">原生 NSPanel 浮层体验</h3>
+            <p data-i18n="f1_desc">无 Dock 图标、仅常驻菜单栏。基于非激活 NSPanel 与原生 NSVisualEffectView（Popover 材质），跟随系统自动切换深浅色毛玻璃；支持全屏空间上方唤起、多屏独立记忆拖动位置，点击外部立即隐藏且不抢原应用焦点。</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">
+              <svg class="stroke-icon" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"/><path d="M15.6 15.6 20.5 20.5"/></svg>
+            </div>
+            <h3 data-i18n="f2_title">中文拼音与双语模糊检索</h3>
+            <p data-i18n="f2_desc">支持全拼、首字母与中英文双语别名（如 wx、wxds），按使用热度排序并以 8 列大图标宫格呈现。内置应用黑名单，屏蔽不常用系统工具。</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">
+              <svg class="stroke-icon" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+            </div>
+            <h3 data-i18n="f3_title">Spotlight 文件快查</h3>
+            <p data-i18n="f3_desc">先展示本地结果，再异步合并 mdfind 文件结果且保留当前选中项。路径缩写为 ~/…，回车直达访达并定位选中文件。</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">
+              <svg class="stroke-icon" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="16" rx="2.5"/><path d="M9 4.5h6v2H9z"/><path d="M9 11h6M9 15h4"/></svg>
+            </div>
+            <h3 data-i18n="f4_title">隐私友好的剪贴板历史</h3>
+            <p data-i18n="f4_desc">自动过滤密码管理器等隐私/临时条目；可配置保留期（7 / 30 / 90 天 / 永久）与条数上限，授权辅助功能后回车直接粘贴至原应用。</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">
+              <svg class="stroke-icon" viewBox="0 0 24 24"><path d="m12 3 2.4 5.6L20 11l-5.6 2.4L12 19l-2.4-5.6L4 11l5.6-2.4z"/></svg>
+            </div>
+            <h3 data-i18n="f5_title">智能插件意图推断</h3>
+            <p data-i18n="f5_desc">应用始终保持最高优先级。输入未命中应用时自动推断匹配插件置顶，回车直接把当前输入带入插件运行。</p>
+            <div class="intent-tags">
+              <span class="intent-tag">math</span>
+              <span class="intent-tag">json</span>
+              <span class="intent-tag">ip / cidr</span>
+              <span class="intent-tag">url</span>
+              <span class="intent-tag">color</span>
+              <span class="intent-tag">timestamp</span>
+              <span class="intent-tag">jwt</span>
+              <span class="intent-tag">base64</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shortcuts -->
+    <section class="section" id="shortcuts">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="key_kicker">SHORTCUTS</div>
+          <h2 data-i18n="key_title">双手不离键盘</h2>
+          <p class="section-desc" data-i18n="key_desc">所有全局热键均可在面板内设置页重新录制，并支持冲突检测与自动回滚。</p>
+        </div>
+
+        <div class="shortcuts-grid">
+          <div class="shortcut-item"><span data-i18n="k_toggle">唤起 / 隐藏 Tao</span><span class="shortcut-keys"><kbd>⌥</kbd><kbd>Space</kbd></span></div>
+          <div class="shortcut-item"><span data-i18n="k_clip">直达剪贴板历史</span><span class="shortcut-keys"><kbd>⌥</kbd><kbd>⇧</kbd><kbd>V</kbd></span></div>
+          <div class="shortcut-item"><span data-i18n="k_settings">打开设置面板</span><span class="shortcut-keys"><kbd>⌘</kbd><kbd>,</kbd></span></div>
+          <div class="shortcut-item"><span data-i18n="k_scope">切换搜索范围</span><span class="shortcut-keys"><kbd>⌘</kbd><kbd>/</kbd></span></div>
+          <div class="shortcut-item"><span data-i18n="k_cmd">直达系统命令</span><span class="shortcut-keys"><kbd>&gt;</kbd></span></div>
+          <div class="shortcut-item"><span data-i18n="k_esc">清空 / 返回 / 收起</span><span class="shortcut-keys"><kbd>⎋</kbd></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Plugins -->
+    <section class="section" id="plugins">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker" data-i18n="plug_kicker">PLUGINS</div>
+          <h2 data-i18n="plug_title">零依赖 SDK，权限透明可控</h2>
+          <p class="section-desc" data-i18n="plug_desc">插件运行于自定义 taoplugin:// 协议与 HTML CSP 沙箱中，通过 Rust 侧代理访问声明式权限。</p>
+        </div>
+
+        <div class="split">
+          <div class="code-card">
+            <div class="code-head">
+              <span>plugin.json</span>
+              <span>Tao Plugin API v1</span>
+            </div>
+<pre>{
+  <span class="tok-k">"manifestVersion"</span>: 1,
+  <span class="tok-k">"apiVersion"</span>: 1,
+  <span class="tok-k">"id"</span>: <span class="tok-s">"com.example.my-plugin"</span>,
+  <span class="tok-k">"name"</span>: <span class="tok-s">"示例插件"</span>,
+  <span class="tok-k">"version"</span>: <span class="tok-s">"1.0.0"</span>,
+  <span class="tok-k">"entry"</span>: <span class="tok-s">"index.html"</span>,
+  <span class="tok-k">"matches"</span>: [<span class="tok-s">"json"</span>, <span class="tok-s">"timestamp"</span>],
+  <span class="tok-k">"permissions"</span>: [<span class="tok-s">"storage"</span>, <span class="tok-s">"clipboard.write"</span>],
+  <span class="tok-k">"networkAllow"</span>: [<span class="tok-s">"api.example.com"</span>]
+}</pre>
+          </div>
+
+          <div class="plugin-list">
+            <article class="card">
+              <h3 data-i18n="p1_title">内置工具开箱即用</h3>
+              <p data-i18n="p1_desc">随包提供 JSON 格式化（保留数字精度与键顺序）与多市场实时行情插件（A股 / 港股 / 美股 / 加密货币）。</p>
+            </article>
+            <article class="card">
+              <div class="card-head-row">
+                <h3 data-i18n="p2_title">官方插件仓库与热重载</h3>
+                <span class="version-pill" id="plugin-repo-version">v0.7.0</span>
+              </div>
+              <p data-i18n="p2_desc">内置商店默认连接 tao-launcher/tao-plugins，支持自定义仓库源、SHA-256 校验、防路径穿越安全解压与一键安装/更新/卸载。</p>
+              <div style="margin-top:12px">
+                <a class="btn btn-secondary btn-sm" id="plugin-repo-link" href="https://github.com/tao-launcher/tao-plugins" target="_blank" rel="noreferrer">
+                  <span data-i18n="p2_link">浏览 tao-plugins 仓库</span>
+                  <svg class="stroke-icon" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="plugins-live-wrap" id="plugins-live-wrap" hidden>
+          <div class="plugins-live-head">
+            <span data-i18n="plug_live_title">商店最新插件版本（自动同步）</span>
+            <span id="versions-updated"></span>
+          </div>
+          <div class="plugins-live-grid" id="plugins-live-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy -->
+    <section class="section" id="privacy">
+      <div class="container">
+        <div class="privacy-box">
+          <div>
+            <div class="section-kicker" data-i18n="priv_kicker">LOCAL FIRST</div>
+            <h2 style="margin-top:8px" data-i18n="priv_title">数据留在你的 Mac 上</h2>
+            <p class="section-desc" style="text-align:left" data-i18n="priv_desc">无需注册账号，不上传搜索词与剪贴板记录。所有代码基于 Apache-2.0 开源，构建产物与源码一一对应。</p>
+          </div>
+          <ul class="privacy-points">
+            <li><span class="privacy-check">✓</span><span data-i18n="pv1">SQLite（WAL）本地持久化，数据库文件权限锁定为 0600</span></li>
+            <li><span class="privacy-check">✓</span><span data-i18n="pv2">剪贴板自动跳过 concealed / transient / auto-generated 隐私条目</span></li>
+            <li><span class="privacy-check">✓</span><span data-i18n="pv3">http.fetch 经 Rust 侧代理，强制 HTTPS 与域名白名单校验</span></li>
+            <li><span class="privacy-check">✓</span><span data-i18n="pv4">GitHub Actions 自动构建通用 DMG 与同提交源码 ZIP</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="container">
+      <div class="cta-box">
+        <h2 data-i18n="end_title">出现、完成、消失。</h2>
+        <p data-i18n="end_desc">适用于 macOS 14 Sonoma 及以上版本（Apple Silicon 与 Intel 通用安装包）。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" data-download-link href="https://github.com/tao-launcher/tao-launcher/releases/latest" target="_blank" rel="noreferrer">
+            <svg class="stroke-icon" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16"/></svg>
+            <span data-i18n="cta_download">免费下载 macOS 版</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/tao-launcher/tao-launcher" target="_blank" rel="noreferrer" data-i18n="end_repo">前往 GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 Tao Launcher · Apache License 2.0</div>
+      <div class="footer-links">
+        <a href="https://github.com/tao-launcher/tao-launcher" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/tao-launcher/tao-launcher/releases" target="_blank" rel="noreferrer">Releases</a>
+        <a href="https://github.com/tao-launcher/tao-plugins" target="_blank" rel="noreferrer">Plugins</a>
+        <a href="https://github.com/tao-launcher/tao-launcher/blob/master/LICENSE" target="_blank" rel="noreferrer">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const i18n = {
+      zh: {
+        nav_features: "特性",
+        nav_shortcuts: "快捷键",
+        nav_plugins: "插件生态",
+        nav_privacy: "隐私",
+        nav_download: "下载",
+        hero_eyebrow: "macOS 14+ · Universal (Apple Silicon & Intel) · Apache-2.0",
+        hero_title: "万物由此入",
+        hero_subtitle: "出现、完成、消失。",
+        hero_lead: "Tao 是面向 macOS 14+ 的原生键盘启动器。一个全局热键唤出唯一浮层入口，统一检索应用、插件、文件、命令与剪贴板历史；插件在同一面板内运行，Esc 即返。",
+        cta_download: "免费下载 macOS 版",
+        cta_source: "查看 GitHub 源码",
+        chip_apps: "常用应用",
+        chip_pinyin: "拼音检索 “wx”",
+        chip_json: "智能推断 JSON",
+        chip_math: "算式推断",
+        chip_cmd: "命令 “>”",
+        chip_file: "文件检索",
+        hint_move: "选择",
+        hint_open: "打开",
+        hint_scope: "范围",
+        hint_settings: "设置",
+        hint_esc: "收起",
+        m_size: "macOS 安装包体积",
+        m_hotkey: "随叫随到全局热键",
+        m_telemetry: "账号、追踪与遥测",
+        m_local: "本地 SQLite 优先存储",
+        feat_kicker: "FEATURES",
+        feat_title: "克制、原生、为键盘而生",
+        feat_desc: "去掉多余面板与账号体系，只保留 macOS 每天最高频的五个动作。",
+        f1_title: "原生 NSPanel 浮层体验",
+        f1_desc: "无 Dock 图标、仅常驻菜单栏。基于非激活 NSPanel 与原生 NSVisualEffectView（Popover 材质），跟随系统自动切换深浅色毛玻璃；支持全屏空间上方唤起、多屏独立记忆拖动位置，点击外部立即隐藏且不抢原应用焦点。",
+        f2_title: "中文拼音与双语模糊检索",
+        f2_desc: "支持全拼、首字母与中英文双语别名（如 wx、wxds），按使用热度排序并以 8 列大图标宫格呈现。内置应用黑名单，屏蔽不常用系统工具。",
+        f3_title: "Spotlight 文件快查",
+        f3_desc: "先展示本地结果，再异步合并 mdfind 文件结果且保留当前选中项。路径缩写为 ~/…，回车直达访达并定位选中文件。",
+        f4_title: "隐私友好的剪贴板历史",
+        f4_desc: "自动过滤密码管理器等隐私/临时条目；可配置保留期（7 / 30 / 90 天 / 永久）与条数上限，授权辅助功能后回车直接粘贴至原应用。",
+        f5_title: "智能插件意图推断",
+        f5_desc: "应用始终保持最高优先级。输入未命中应用时自动推断匹配插件置顶，回车直接把当前输入带入插件运行。",
+        key_kicker: "SHORTCUTS",
+        key_title: "双手不离键盘",
+        key_desc: "所有全局热键均可在面板内设置页重新录制，并支持冲突检测与自动回滚。",
+        k_toggle: "唤起 / 隐藏 Tao",
+        k_clip: "直达剪贴板历史",
+        k_settings: "打开设置面板",
+        k_scope: "切换搜索范围",
+        k_cmd: "直达系统命令",
+        k_esc: "清空 / 返回 / 收起",
+        plug_kicker: "PLUGINS",
+        plug_title: "零依赖 SDK，权限透明可控",
+        plug_desc: "插件运行于自定义 taoplugin:// 协议与 HTML CSP 沙箱中，通过 Rust 侧代理访问声明式权限。",
+        p1_title: "内置工具开箱即用",
+        p1_desc: "随包提供 JSON 格式化（保留数字精度与键顺序）与多市场实时行情插件（A股 / 港股 / 美股 / 加密货币）。",
+        p2_title: "官方插件仓库与热重载",
+        p2_desc: "内置商店默认连接 tao-launcher/tao-plugins，支持自定义仓库源、SHA-256 校验、防路径穿越安全解压与一键安装/更新/卸载。",
+        p2_link: "浏览 tao-plugins 仓库",
+        plug_live_title: "商店最新插件版本（自动同步）",
+        priv_kicker: "LOCAL FIRST",
+        priv_title: "数据留在你的 Mac 上",
+        priv_desc: "无需注册账号，不上传搜索词与剪贴板记录。所有代码基于 Apache-2.0 开源，构建产物与源码一一对应。",
+        pv1: "SQLite（WAL）本地持久化，数据库文件权限锁定为 0600",
+        pv2: "剪贴板自动跳过 concealed / transient / auto-generated 隐私条目",
+        pv3: "http.fetch 经 Rust 侧代理，强制 HTTPS 与域名白名单校验",
+        pv4: "GitHub Actions 自动构建通用 DMG 与同提交源码 ZIP",
+        end_title: "出现、完成、消失。",
+        end_desc: "适用于 macOS 14 Sonoma 及以上版本（Apple Silicon 与 Intel 通用安装包）。",
+        end_repo: "前往 GitHub"
+      },
+      en: {
+        nav_features: "Features",
+        nav_shortcuts: "Shortcuts",
+        nav_plugins: "Plugins",
+        nav_privacy: "Privacy",
+        nav_download: "Download",
+        hero_eyebrow: "macOS 14+ · Universal (Apple Silicon & Intel) · Apache-2.0",
+        hero_title: "Enter everything through one.",
+        hero_subtitle: "Appear. Complete. Disappear.",
+        hero_lead: "A native keyboard launcher for macOS 14+. One global hotkey opens a single floating panel for apps, plugins, files, commands, and clipboard history — plugins run inline and Esc returns instantly.",
+        cta_download: "Download for macOS",
+        cta_source: "View on GitHub",
+        chip_apps: "Top Apps",
+        chip_pinyin: "Pinyin “wx”",
+        chip_json: "Smart JSON",
+        chip_math: "Math Intent",
+        chip_cmd: "Command “>”",
+        chip_file: "File Search",
+        hint_move: "Move",
+        hint_open: "Open",
+        hint_scope: "Scope",
+        hint_settings: "Settings",
+        hint_esc: "Dismiss",
+        m_size: "macOS DMG size",
+        m_hotkey: "Global hotkey",
+        m_telemetry: "Accounts & telemetry",
+        m_local: "Local-first SQLite",
+        feat_kicker: "FEATURES",
+        feat_title: "Restrained, native, built for keyboards",
+        feat_desc: "No bloated feeds or accounts — just the five actions you trigger hundreds of times a day.",
+        f1_title: "Native NSPanel vibrancy",
+        f1_desc: "Menu bar only with no Dock icon. Built on a non-activating NSPanel and Popover NSVisualEffectView with automatic light/dark frosted glass, full-screen space support, per-display position memory, and focus-safe click-outside dismissal.",
+        f2_title: "Bilingual & Pinyin search",
+        f2_desc: "Matches English, Chinese, full Pinyin, and initials (e.g. wx, wxds) ranked by frecency inside an 8-column icon grid. Includes an app blacklist to hide clutter.",
+        f3_title: "Fast Spotlight file search",
+        f3_desc: "Renders local hits immediately, merges mdfind file results asynchronously without stealing your selection, displays abbreviated ~/… paths, and reveals items right in Finder.",
+        f4_title: "Privacy-aware clipboard history",
+        f4_desc: "Skips concealed/transient entries from password managers, supports configurable retention (7/30/90 days or forever), and pastes directly back into the previous app when Accessibility is granted.",
+        f5_title: "Smart plugin intent inference",
+        f5_desc: "Apps always win first place. When no app matches, Tao promotes the best matching plugin and passes your input straight in on Enter.",
+        key_kicker: "SHORTCUTS",
+        key_title: "Keep your hands on the keys",
+        key_desc: "Record custom global hotkeys in Settings with automatic conflict detection and rollback.",
+        k_toggle: "Toggle Tao",
+        k_clip: "Open clipboard history",
+        k_settings: "Open settings",
+        k_scope: "Cycle search scope",
+        k_cmd: "Run system commands",
+        k_esc: "Clear / Back / Dismiss",
+        plug_kicker: "PLUGINS",
+        plug_title: "Zero-dependency SDK, clear permissions",
+        plug_desc: "Plugins run inside a sandboxed taoplugin:// protocol with HTML CSP and declarative Rust-proxied capabilities.",
+        p1_title: "Ready-to-use built-in plugins",
+        p1_desc: "Ships with JSON Formatter (preserving number precision & key order) and multi-market live quotes (CN / HK / US / Crypto).",
+        p2_title: "Plugin store & hot reload",
+        p2_desc: "Defaults to tao-launcher/tao-plugins with custom registry URL support, SHA-256 verification, safe extraction, and one-click install/update/uninstall.",
+        p2_link: "Explore tao-plugins",
+        plug_live_title: "Latest plugins from registry (auto-synced)",
+        priv_kicker: "LOCAL FIRST",
+        priv_title: "Your data stays on your Mac",
+        priv_desc: "No sign-in, no query uploads, no analytics. Open-source under Apache-2.0 with source archives paired to every release.",
+        pv1: "Local SQLite (WAL) database locked to 0600 file permissions",
+        pv2: "Clipboard skips concealed / transient / auto-generated items",
+        pv3: "http.fetch proxied in Rust with HTTPS & domain allowlists",
+        pv4: "Automated universal DMG & paired source ZIP via GitHub Actions",
+        end_title: "Appear. Complete. Disappear.",
+        end_desc: "For macOS 14 Sonoma and newer (Universal build for Apple Silicon & Intel).",
+        end_repo: "Open GitHub"
+      }
+    };
+
+    const demoApps = [
+      { name: "Safari", alias: "saf 浏览器", icon: "safari" },
+      { name: "微信", alias: "wx wechat weixin", icon: "wechat" },
+      { name: "微信读书", alias: "wxds weread", icon: "weread" },
+      { name: "iTerm2", alias: "term 终端", icon: "iterm" },
+      { name: "Finder", alias: "访达", icon: "finder" },
+      { name: "Obsidian", alias: "笔记 md", icon: "obsidian" },
+      { name: "Proxyman", alias: "proxy 抓包", icon: "proxyman" },
+      { name: "设置", alias: "settings system", icon: "settings" }
+    ];
+
+    const demoCommands = [
+      { title: { zh: "设置", en: "Settings" }, sub: { zh: "打开偏好设置与黑名单", en: "Preferences & app blacklist" }, hint: "⌘,", key: "settings" },
+      { title: { zh: "插件商店", en: "Plugin Store" }, sub: { zh: "浏览与安装 tao-plugins", en: "Browse & install tao-plugins" }, hint: "store", key: "store" },
+      { title: { zh: "重新索引应用", en: "Reindex Apps" }, sub: { zh: "刷新本地应用清单", en: "Refresh local app catalog" }, hint: "reindex", key: "reindex" },
+      { title: { zh: "重载插件", en: "Reload Plugins" }, sub: { zh: "扫描本地插件目录", en: "Rescan local plugin folders" }, hint: "reload", key: "reload" }
+    ];
+
+    const demoFiles = [
+      { ext: "md", title: "README.md", sub: "~/workspace/tao-launcher/README.md", hint: "在访达中显示" },
+      { ext: "json", title: "tauri.conf.json", sub: "~/workspace/tao-launcher/apps/desktop/src-tauri", hint: "在访达中显示" },
+      { ext: "rs", title: "plugin_store.rs", sub: "~/workspace/tao-launcher/apps/desktop/src-tauri/src", hint: "在访达中显示" }
+    ];
+
+    let versionState = {
+      updatedAt: "",
+      tao: {
+        version: "v0.4.7",
+        releaseUrl: "https://github.com/tao-launcher/tao-launcher/releases/latest",
+        downloadUrl: "https://github.com/tao-launcher/tao-launcher/releases/latest",
+        dmgSize: "~4.3 MB"
+      },
+      plugins: {
+        version: "v0.7.0",
+        releaseUrl: "https://github.com/tao-launcher/tao-plugins",
+        items: []
+      }
+    };
+
+    let lang = "zh";
+    const root = document.documentElement;
+    const demoInput = document.getElementById("demo-input");
+    const demoBody = document.getElementById("demo-body");
+    const demoScope = document.getElementById("demo-scope");
+    const demoStatus = document.getElementById("demo-status");
+    const langBtn = document.getElementById("lang-toggle");
+    const themeBtn = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const chips = Array.from(document.querySelectorAll(".demo-chip"));
+
+    function esc(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderVersionInfo() {
+      const note = document.getElementById("tao-version-note");
+      const metric = document.getElementById("metric-dmg-size");
+      const plugPill = document.getElementById("plugin-repo-version");
+      const plugWrap = document.getElementById("plugins-live-wrap");
+      const plugGrid = document.getElementById("plugins-live-grid");
+      const updatedEl = document.getElementById("versions-updated");
+
+      const ver = versionState.tao.version || "v0.4.7";
+      const size = versionState.tao.dmgSize || "~4.3 MB";
+      metric.textContent = size;
+      note.textContent = lang === "zh"
+        ? `${ver} · ${size} · 当前 DMG 为 ad-hoc 临时签名，未经 Apple 公证`
+        : `${ver} · ${size} · Ad-hoc signed DMG (not Apple-notarized yet)`;
+
+      document.querySelectorAll("[data-download-link]").forEach((el) => {
+        el.href = versionState.tao.downloadUrl || versionState.tao.releaseUrl;
+      });
+
+      if (versionState.plugins.version) {
+        plugPill.textContent = versionState.plugins.version;
+        plugPill.hidden = false;
+      } else {
+        plugPill.hidden = true;
+      }
+
+      const items = Array.isArray(versionState.plugins.items) ? versionState.plugins.items : [];
+      if (items.length > 0) {
+        plugWrap.hidden = false;
+        plugGrid.innerHTML = items.map((item) => `
+          <article class="plugin-item-card">
+            <div class="plugin-meta">
+              <strong>${esc(item.name || item.id)}</strong>
+              ${item.version ? `<span class="version-pill">v${esc(String(item.version).replace(/^v/, ""))}</span>` : ""}
+            </div>
+            ${item.description ? `<p>${esc(item.description)}</p>` : ""}
+          </article>`).join("");
+        updatedEl.textContent = versionState.updatedAt
+          ? (lang === "zh" ? `同步于 ${versionState.updatedAt.slice(0, 10)}` : `Synced ${versionState.updatedAt.slice(0, 10)}`)
+          : "";
+      } else {
+        plugWrap.hidden = true;
+      }
+    }
+
+    async function loadVersions() {
+      if (location.protocol !== "http:" && location.protocol !== "https:") return;
+      try {
+        const res = await fetch("./versions.json", { cache: "no-cache" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.tao) {
+          versionState = {
+            updatedAt: data.updatedAt || "",
+            tao: { ...versionState.tao, ...data.tao },
+            plugins: { ...versionState.plugins, ...(data.plugins || {}) }
+          };
+          renderVersionInfo();
+        }
+      } catch {
+        // Keep embedded defaults when offline or unavailable.
+      }
+    }
+
+    function renderDemo(raw) {
+      const q = raw.trim();
+      const lower = q.toLowerCase();
+
+      if (q.startsWith(">") || q.startsWith("＞")) {
+        const term = q.slice(1).trim().toLowerCase();
+        const rows = demoCommands.filter((c) => !term || c.title.zh.includes(term) || c.title.en.toLowerCase().includes(term) || c.key.includes(term));
+        demoScope.textContent = lang === "zh" ? "命令" : "Commands";
+        demoBody.innerHTML = `<div class="panel-label"><span>${lang === "zh" ? "系统命令" : "Commands"}</span><span>${rows.length}</span></div>` +
+          rows.map((r, i) => `
+            <div class="result-row ${i === 0 ? "selected" : ""}">
+              <span class="row-badge">&gt;_</span>
+              <div class="row-main"><div class="row-title">${esc(r.title[lang])}</div><div class="row-sub">${esc(r.sub[lang])}</div></div>
+              <span class="row-hint">${esc(r.hint)}</span>
+            </div>`).join("");
+        demoStatus.textContent = lang === "zh" ? "输入 > 直达命令" : "Prefix > for commands";
+        return;
+      }
+
+      if (q.startsWith("{") && q.includes(":")) {
+        demoScope.textContent = lang === "zh" ? "全部" : "All";
+        demoBody.innerHTML = `
+          <div class="panel-label"><span>${lang === "zh" ? "智能推断插件" : "Suggested plugin"}</span><span>match: json</span></div>
+          <div class="result-row selected">
+            <span class="row-badge accent">{}</span>
+            <div class="row-main">
+              <div class="row-title">${lang === "zh" ? "JSON 格式化" : "JSON Formatter"}</div>
+              <div class="row-sub">${lang === "zh" ? "带入输入内容并打开面板：" : "Open inline with query: "}${esc(q)}</div>
+            </div>
+            <span class="row-hint">${lang === "zh" ? "↩ 进入插件" : "↩ Open"}</span>
+          </div>`;
+        demoStatus.textContent = lang === "zh" ? "未命中应用 · 已置顶推荐插件" : "No app hit · plugin promoted";
+        return;
+      }
+
+      if (/^[0-9+\-*/().\s]+$/.test(q) && /[+\-*/]/.test(q)) {
+        demoScope.textContent = lang === "zh" ? "全部" : "All";
+        demoBody.innerHTML = `
+          <div class="panel-label"><span>${lang === "zh" ? "智能推断插件" : "Suggested plugin"}</span><span>match: math</span></div>
+          <div class="result-row selected">
+            <span class="row-badge accent">=</span>
+            <div class="row-main">
+              <div class="row-title">${lang === "zh" ? "计算器 / 表达式插件" : "Calculator plugin"}</div>
+              <div class="row-sub">${lang === "zh" ? "识别算式意图，直接透传：" : "Math intent detected, passing: "}${esc(q)}</div>
+            </div>
+            <span class="row-hint">${lang === "zh" ? "↩ 进入插件" : "↩ Open"}</span>
+          </div>`;
+        demoStatus.textContent = lang === "zh" ? "已匹配语义规则 math" : "Matched intent rule: math";
+        return;
+      }
+
+      demoScope.textContent = lang === "zh" ? "全部" : "All";
+      const matchedApps = demoApps.filter((a) => !lower || a.name.toLowerCase().includes(lower) || a.alias.includes(lower));
+      const matchedFiles = lower
+        ? demoFiles.filter((f) => f.title.toLowerCase().includes(lower) || f.sub.toLowerCase().includes(lower) || f.ext.includes(lower))
+        : [];
+
+      let html = "";
+      if (matchedApps.length) {
+        html += `<div class="panel-label"><span>${q ? (lang === "zh" ? "应用" : "Apps") : (lang === "zh" ? "常用应用" : "Top Apps")}</span><span>${q ? matchedApps.length : ""}</span></div>`;
+        html += `<div class="app-grid">` + matchedApps.map((a, i) => `
+          <div class="app-tile ${i === 0 ? "selected" : ""}">
+            <img class="app-icon-img" src="./assets/icons/${a.icon}.png" width="48" height="48" alt="${esc(a.name)}">
+            <span class="app-name">${esc(a.name)}</span>
+          </div>`).join("") + `</div>`;
+      }
+      if (matchedFiles.length) {
+        html += `<div class="panel-label"><span>${lang === "zh" ? "文件 (mdfind)" : "Files (mdfind)"}</span><span>${matchedFiles.length}</span></div>`;
+        html += matchedFiles.map((f, i) => `
+          <div class="result-row ${!matchedApps.length && i === 0 ? "selected" : ""}">
+            <span class="row-badge">${esc(f.ext)}</span>
+            <div class="row-main"><div class="row-title">${esc(f.title)}</div><div class="row-sub">${esc(f.sub)}</div></div>
+            <span class="row-hint">${lang === "zh" ? f.hint : "Reveal in Finder"}</span>
+          </div>`).join("");
+      }
+      if (!matchedApps.length && !matchedFiles.length) {
+        html = `<div class="demo-empty">${lang === "zh" ? "没有找到匹配项 · 试试 wx、saf、{\"a\":1}、100*200 或 >" : "No matches · try wx, saf, {\"a\":1}, 100*200, or >"}</div>`;
+      }
+      demoBody.innerHTML = html;
+      demoStatus.textContent = lang === "zh" ? "本地优先 · 128 个应用已索引" : "Local first · 128 apps indexed";
+    }
+
+    function applyLang(next) {
+      lang = next;
+      root.lang = next === "zh" ? "zh-CN" : "en";
+      langBtn.textContent = next === "zh" ? "EN" : "中";
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        if (i18n[next][key]) el.textContent = i18n[next][key];
+      });
+      demoInput.placeholder = next === "zh"
+        ? '试试输入 saf、wx、{"a":1}、100*200 或 >'
+        : 'Try saf, wx, {"a":1}, 100*200, or >';
+      renderVersionInfo();
+      renderDemo(demoInput.value);
+    }
+
+    function applyTheme(theme) {
+      root.dataset.theme = theme;
+      themeIcon.innerHTML = theme === "dark"
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>'
+        : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        demoInput.value = chip.dataset.preset;
+        renderDemo(demoInput.value);
+      });
+    });
+
+    demoInput.addEventListener("input", () => {
+      chips.forEach((c) => c.classList.toggle("active", c.dataset.preset === demoInput.value));
+      renderDemo(demoInput.value);
+    });
+
+    langBtn.addEventListener("click", () => applyLang(lang === "zh" ? "en" : "zh"));
+    themeBtn.addEventListener("click", () => applyTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+
+    applyTheme(window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+    applyLang("zh");
+    void loadVersions();
+  </script>
+</body>
+</html>

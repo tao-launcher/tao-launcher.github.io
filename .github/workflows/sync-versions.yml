@@ -1,0 +1,95 @@
+name: sync-versions
+
+on:
+  schedule:
+    - cron: "15 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch latest Tao and plugin versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          updated_at=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          tao_json=$(gh api repos/tao-launcher/tao-launcher/releases/latest 2>/dev/null || echo '{}')
+          tao_ver=$(printf '%s' "$tao_json" | jq -r '.tag_name // "v0.4.7"')
+          tao_url=$(printf '%s' "$tao_json" | jq -r '.html_url // "https://github.com/tao-launcher/tao-launcher/releases/latest"')
+          tao_pub=$(printf '%s' "$tao_json" | jq -r '.published_at // ""')
+          dmg_name=$(printf '%s' "$tao_json" | jq -r '[.assets[]? | select(.name | endswith(".dmg"))][0].name // ""')
+          dmg_url=$(printf '%s' "$tao_json" | jq -r '[.assets[]? | select(.name | endswith(".dmg"))][0].browser_download_url // ""')
+          dmg_bytes=$(printf '%s' "$tao_json" | jq -r '[.assets[]? | select(.name | endswith(".dmg"))][0].size // 0')
+
+          if [[ "$dmg_bytes" -gt 0 ]]; then
+            dmg_size=$(awk -v b="$dmg_bytes" 'BEGIN { printf "%.1f MB", b / 1048576 }')
+          else
+            dmg_size="~4.3 MB"
+          fi
+          if [[ -z "$dmg_url" ]]; then
+            dmg_url="$tao_url"
+          fi
+
+          plug_json=$(gh api repos/tao-launcher/tao-plugins/releases/latest 2>/dev/null || echo '{}')
+          plug_ver=$(printf '%s' "$plug_json" | jq -r '.tag_name // ""')
+          plug_url=$(printf '%s' "$plug_json" | jq -r '.html_url // "https://github.com/tao-launcher/tao-plugins/releases/latest"')
+          reg_asset=$(printf '%s' "$plug_json" | jq -r '[.assets[]? | select(.name == "registry.json")][0].browser_download_url // ""')
+
+          items_json='[]'
+          if [[ -n "$reg_asset" ]]; then
+            raw_reg=$(curl -fsSL "$reg_asset" 2>/dev/null || echo '{}')
+            items_json=$(printf '%s' "$raw_reg" | jq -c '[.plugins[]? | {
+              id: (.id // ""),
+              name: (.name // .id // ""),
+              version: (.version // ""),
+              description: (.description // "")
+            } | select(.id != "")]' 2>/dev/null || echo '[]')
+          fi
+
+          jq -n \
+            --arg updatedAt "$updated_at" \
+            --arg taoVer "$tao_ver" \
+            --arg taoUrl "$tao_url" \
+            --arg dmgUrl "$dmg_url" \
+            --arg dmgName "$dmg_name" \
+            --arg dmgSize "$dmg_size" \
+            --arg taoPub "$tao_pub" \
+            --arg plugVer "$plug_ver" \
+            --arg plugUrl "$plug_url" \
+            --argjson items "$items_json" \
+            '{
+              updatedAt: $updatedAt,
+              tao: {
+                version: $taoVer,
+                releaseUrl: $taoUrl,
+                downloadUrl: $dmgUrl,
+                dmgName: $dmgName,
+                dmgSize: $dmgSize,
+                publishedAt: $taoPub
+              },
+              plugins: {
+                version: $plugVer,
+                releaseUrl: $plugUrl,
+                items: $items
+              }
+            }' > versions.json
+
+      - name: Commit updated versions.json if changed
+        run: |
+          if git diff --quiet versions.json; then
+            echo "versions.json unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add versions.json
+          git commit -m "chore: sync latest Tao & plugin versions"
+          git push
