@@ -1,6 +1,6 @@
 # tao-launcher.github.io
 
-Tao 官方落地页，托管于 GitHub Pages：https://tao-launcher.github.io
+Tao Launcher 官方落地页，托管于 GitHub Pages：https://tao-launcher.github.io
 
 ## 首次部署步骤
 
@@ -15,4 +15,4 @@ Tao 官方落地页，托管于 GitHub Pages：https://tao-launcher.github.io
    git push -u origin master
    ```
 3. 打开仓库 **Settings → Pages**，确认 Source 为 **Deploy from a branch** → `master` / `/ (root)`。
-4. 在 **Actions → sync-versions** 中可手动触发一次 **Run workflow**（之后每 6 小时自动同步 Tao 最新版 DMG 信息与 `tao-plugins` 插件版本到 `versions.json`）。
+4. 在 **Actions → sync-versions** 中可手动触发一次 **Run workflow**（之后每 6 小时自动同步 Tao Launcher 最新版 DMG 信息与 `tao-plugins` 插件版本到 `versions.json`）。
