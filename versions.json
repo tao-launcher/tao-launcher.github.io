@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-20T02:39:33Z",
+  "updatedAt": "2026-12-20T06:58:35Z",
   "tao": {
-    "version": "v0.4.7",
-    "releaseUrl": "https://github.com/tao-launcher/tao-launcher/releases/tag/v0.4.7",
-    "downloadUrl": "https://github.com/tao-launcher/tao-launcher/releases/download/v0.4.7/Tao_0.4.7_universal.dmg",
-    "dmgName": "Tao_0.4.7_universal.dmg",
+    "version": "v0.4.7-build.d9f21fddb682",
+    "releaseUrl": "https://github.com/tao-launcher/tao-launcher/releases/tag/v0.4.7-build.d9f21fddb682",
+    "downloadUrl": "https://github.com/tao-launcher/tao-launcher/releases/download/v0.4.7-build.d9f21fddb682/Tao.Launcher_0.4.7_universal.dmg",
+    "dmgName": "Tao.Launcher_0.4.7_universal.dmg",
     "dmgSize": "8.8 MB",
-    "publishedAt": "2026-12-20T01:29:45Z"
+    "publishedAt": "2026-12-20T02:15:19Z"
   },
   "plugins": {
     "version": "v0.7.1",
