@@ -13,6 +13,7 @@
       --accent-soft: #ee6851;
       --accent-tint: rgba(228, 93, 71, 0.13);
       --accent-border: rgba(238, 104, 81, 0.30);
+      --guide-accent: #ff907a;
 
       /* Dark — Tao Apple Neutral Obsidian */
       --bg: #08080a;
@@ -57,6 +58,7 @@
     }
 
     :root[data-theme="light"] {
+      --guide-accent: #b63c27;
       --bg: #f6f6f7;
       --bg-card: rgba(255, 255, 255, 0.82);
       --bg-card-hover: #ffffff;
@@ -342,11 +344,106 @@
     }
 
     .hero-note {
-      margin-top: 14px;
+      margin: 14px 0 2px;
       font-size: 12.5px;
       color: var(--text-muted);
       font-variant-numeric: tabular-nums;
     }
+
+    /* Inline installation guide */
+    .install {
+      max-width: 600px;
+      margin: 0 auto;
+      text-align: left;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .cta-box .install { margin-top: 12px; }
+    .install summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      min-height: 35px;
+      margin: 0 auto;
+      padding: 4px 8px;
+      border-radius: 8px;
+      color: var(--guide-accent);
+      font-weight: 550;
+      list-style: none;
+      cursor: pointer;
+    }
+    .install summary::-webkit-details-marker { display: none; }
+    .install summary:hover { background: var(--accent-tint); }
+    .install summary svg:last-child { width: 13px; transition: transform 160ms ease; }
+    .install[open] summary svg:last-child { transform: rotate(180deg); }
+    .install :focus-visible { outline: 2px solid var(--guide-accent); outline-offset: 3px; }
+    .install-body {
+      margin-top: 10px;
+      padding: 16px 22px 18px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--bg-card);
+    }
+    .install-intro {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 14px;
+      margin-bottom: 15px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+      text-wrap: balance;
+    }
+    .install-art { display: flex; align-items: center; gap: 7px; flex: none; }
+    .install-app { width: 36px; height: 36px; filter: drop-shadow(0 2px 2px #0002); }
+    .install-folder { width: 42px; height: 38px; filter: drop-shadow(0 2px 2px #0361); }
+    .install-arrow { width: 30px; height: 18px; color: var(--text-muted); stroke-width: 4; }
+    .install-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .install-heading h3 { margin: 0; font-size: 15px; font-weight: 620; line-height: 1.4; }
+    .install-apple { display: inline-flex; align-items: center; gap: 3px; color: var(--text-secondary); font-size: 12px; font-weight: 500; }
+    .install-apple:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .install-apple svg { width: 13px; height: 13px; }
+    .install-options {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      align-items: start;
+      gap: 13px 12px;
+      margin: 16px 0 0;
+      line-height: 23px;
+    }
+    .install-options dt {
+      color: var(--guide-accent);
+      background: var(--accent-tint);
+      padding: 0 8px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .install-options dd { margin: 0; }
+    .install-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 8px 9px 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--code-bg);
+    }
+    .install-code {
+      font: 13.5px/1.55 "SFMono-Regular", Menlo, Consolas, monospace;
+      letter-spacing: -.015em;
+      overflow-wrap: anywhere;
+      -webkit-user-select: all;
+      user-select: all;
+    }
+    .install-copy { flex: none; min-width: 80px; height: 33px; padding: 0 8px; gap: 6px; font-size: 12.5px; }
+    .install-copy[hidden], .install-copy .copy-done, .install-copy.copied .copy-default { display: none; }
+    .install-copy.copied .copy-done { display: block; }
+    .install-feedback { color: var(--guide-accent); font-size: 12.5px; }
 
     /* Interactive Panel Mockup */
     .stage { margin: 44px auto 0; max-width: 760px; text-align: left; }
@@ -861,6 +958,24 @@
       .app-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
 
+    @media (max-width: 590px) {
+      .cta-box { padding-inline: 12px; }
+      .install summary { min-height: 42px; }
+      .install-body { margin-top: 4px; padding: 16px; }
+      .install-intro { flex-direction: column; text-align: center; gap: 10px; }
+      .install-art { gap: 12px; }
+      .install-app { width: 40px; height: 40px; }
+      .install-folder { width: 46px; height: 42px; }
+      .install-arrow { width: 38px; }
+      .install-options { margin-top: 13px; gap: 12px 8px; }
+      .install-options dt { padding-inline: 6px; }
+      .install-terminal { display: contents; }
+      .install-line, .install-feedback { grid-column: 1 / -1; margin-top: -4px; }
+      .install-line { gap: 6px; padding: 8px 7px 8px 11px; }
+      .install-code { font-size: 12.5px; }
+      .install-copy { min-width: 70px; height: 38px; padding: 0 6px; gap: 4px; }
+    }
+
     @media (max-width: 560px) {
       .container { padding: 0 16px; }
       .hero { padding: 48px 0 40px; }
@@ -868,6 +983,21 @@
       .bento, .shortcuts-grid, .plugins-live-grid { grid-template-columns: 1fr; }
       .card-wide { grid-column: span 1; }
       .launcher-footer { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 395px) {
+      .nav-inner, .nav-actions { gap: 6px; }
+      .nav-actions .icon-btn { padding-inline: 5px; }
+      .nav-actions .btn { padding-inline: 9px; }
+      .hero-cta { gap: 8px; }
+      .hero-cta .btn { padding: 0 12px; }
+    }
+
+    @media (max-width: 359px) {
+      .brand span { display: none; }
+      .install-body { padding: 12px; }
+      .install-line { flex-wrap: wrap; }
+      .install-copy { width: 100%; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -879,7 +1009,7 @@
 <body>
   <div class="ambient" aria-hidden="true"></div>
 
-  <!-- Reusable Tao brand icon (derived from design/icons/icon-dark.svg) -->
+  <!-- Shared symbols. The Tao brand icon is derived from design/icons/icon-dark.svg. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <clipPath id="tao-clip"><path d="M 381.777 100 L 642.223 100 C 771.444 100, 800.836 108.142, 825.924 121.425 A 184.329 184.329 0 0 1 902.575 198.076 C 915.858 223.164, 924 252.556, 924 381.777 L 924 642.223 C 924 771.444, 915.858 800.836, 902.575 825.924 A 184.329 184.329 0 0 1 825.924 902.575 C 800.836 915.858, 771.444 924, 642.223 924 L 381.777 924 C 252.556 924, 223.164 915.858, 198.076 902.575 A 184.329 184.329 0 0 1 121.425 825.924 C 108.142 800.836, 100 771.444, 100 642.223 L 100 381.777 C 100 252.556, 108.142 223.164, 121.425 198.076 A 184.329 184.329 0 0 1 198.076 121.425 C 223.164 108.142, 252.556 100, 381.777 100 Z"/></clipPath>
@@ -898,6 +1028,22 @@
           <path d="M 362 344 V 720 M 662 344 V 720" fill="none" stroke="#FFFFFF" stroke-width="80" stroke-linecap="round"/>
           <path d="M 332 340 H 692" fill="none" stroke="url(#tao-lintel)" stroke-width="80" stroke-linecap="round"/>
         </g>
+      </symbol>
+      <linearGradient id="folder-tab" x2="0" y2="1">
+        <stop stop-color="#79d5ff"/><stop offset=".36" stop-color="#1a90e5"/><stop offset="1" stop-color="#0462bc"/>
+      </linearGradient>
+      <linearGradient id="folder-face" x2="0" y2="1">
+        <stop stop-color="#a9e5ff"/><stop offset=".11" stop-color="#81d2ff"/><stop offset="1" stop-color="#299bf0"/>
+      </linearGradient>
+      <linearGradient id="folder-stroke" x2="0" y2="1">
+        <stop stop-color="#e8faff"/><stop offset=".55" stop-color="#5ebaff"/><stop offset="1" stop-color="#2582d7"/>
+      </linearGradient>
+      <symbol id="applications-folder" viewBox="0 0 96 86">
+        <path fill="url(#folder-tab)" d="M3 17Q3 8 12 8h21c5 0 7 1 10 4l3 3q2 2 6 2h32q9 0 9 9v42q0 10-10 10H13Q3 78 3 68Z"/>
+        <path d="M4 17Q4 9 12 9h21c5 0 7 1 10 4l3 3q2 2 6 2h32q8 0 8 8" fill="none" stroke="#b4e6ff" stroke-width="1.4"/>
+        <rect x="7" y="22" width="82" height="46" rx="5" fill="#e8f5ff"/>
+        <path fill="url(#folder-face)" stroke="url(#folder-stroke)" stroke-width="1.2" d="M2 33q0-7 7-7h78q7 0 7 7l-1.5 37q-.5 8-9 8h-71q-8.5 0-9-8Z"/>
+        <path stroke-linecap="round" stroke-width="4.9" fill="none" stroke="#0d70b7" opacity=".72" d="M44 40.5 59.8 67M51.6 40.5 41 58M36.8 65l-1.4 2.3M31 58.4h18m9 0h7"/>
       </symbol>
     </defs>
   </svg>
@@ -959,6 +1105,53 @@
         <p class="hero-note" id="tao-version-note">
           v0.4.7 · 约 4.3 MB · 当前 DMG 为 ad-hoc 临时签名，未经 Apple 公证
         </p>
+
+        <details class="install">
+          <summary>
+            <svg class="stroke-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>
+            <span data-i18n="install_link">首次安装指南</span>
+            <svg class="stroke-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+          </summary>
+          <div class="install-body">
+            <div class="install-intro">
+              <div class="install-art" aria-hidden="true">
+                <svg class="install-app"><use href="#tao-logo"/></svg>
+                <svg class="stroke-icon install-arrow" viewBox="0 0 78 24">
+                  <path d="M4 12h46" stroke-dasharray="2 6"/>
+                  <path d="M52 12h21m-8-8 8 8-8 8"/>
+                </svg>
+                <svg class="install-folder"><use href="#applications-folder"/></svg>
+              </div>
+              <span class="install-instruction">打开 DMG，将 Tao.app 拖入「应用程序」，然后双击打开。</span>
+            </div>
+            <div class="install-heading">
+              <h3 data-i18n="install_blocked">macOS 提示无法验证开发者？</h3>
+              <a class="install-apple" href="https://support.apple.com/zh-cn/102445" target="_blank" rel="noreferrer">
+                <span data-i18n="install_apple">Apple 安全说明</span>
+                <svg class="stroke-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+              </a>
+            </div>
+            <dl class="install-options">
+              <dt data-i18n="install_first">方式一</dt>
+              <dd data-i18n="install_settings">前往「系统设置」→「隐私与安全性」，点按「仍要打开」。</dd>
+              <dt data-i18n="install_second">方式二</dt>
+              <dd class="install-terminal">
+                <span data-i18n="install_run">在「终端」中运行以下命令。</span>
+                <div class="install-line">
+                  <code class="install-code" dir="ltr">sudo xattr -cr /Applications/Tao.app</code>
+                  <button class="btn btn-secondary btn-sm install-copy" type="button" hidden>
+                    <svg class="stroke-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <g class="copy-default"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15.5 5V4a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2H5"/></g>
+                      <path class="copy-done" d="m4 13 5 5L20 6"/>
+                    </svg>
+                    <span data-i18n="install_copy" aria-live="polite">复制</span>
+                  </button>
+                </div>
+                <div class="install-feedback" role="status" hidden></div>
+              </dd>
+            </dl>
+          </div>
+        </details>
 
         <!-- Interactive Launcher Demo -->
         <div class="stage">
@@ -1230,6 +1423,17 @@
         hero_lead: "Tao Launcher 是面向 macOS 14+ 的原生键盘启动器。一个全局热键唤出唯一浮层入口，统一检索应用、插件、文件、命令与剪贴板历史；插件在同一面板内运行，Esc 即返。",
         cta_download: "免费下载 macOS 版",
         cta_source: "查看 GitHub 源码",
+        install_link: "首次安装指南",
+        install_intro: "打开 DMG，将 {app} 拖入「应用程序」，然后双击打开。",
+        install_blocked: "macOS 提示无法验证开发者？",
+        install_apple: "Apple 安全说明",
+        install_first: "方式一",
+        install_settings: "前往「系统设置」→「隐私与安全性」，点按「仍要打开」。",
+        install_second: "方式二",
+        install_run: "在「终端」中运行以下命令。",
+        install_copy: "复制",
+        install_copied: "已复制",
+        install_manual: "请手动复制选中的命令。",
         chip_apps: "常用应用",
         chip_pinyin: "拼音检索 “wx”",
         chip_json: "智能推断 JSON",
@@ -1299,6 +1503,17 @@
         hero_lead: "A native keyboard launcher for macOS 14+. One global hotkey opens a single floating panel for apps, plugins, files, commands, and clipboard history — plugins run inline and Esc returns instantly.",
         cta_download: "Download for macOS",
         cta_source: "View on GitHub",
+        install_link: "Installation guide",
+        install_intro: "Open the DMG, drag {app} to Applications, then double-click it to launch.",
+        install_blocked: "Can’t verify the developer?",
+        install_apple: "Apple safety guide",
+        install_first: "Option 1",
+        install_settings: "Go to System Settings → Privacy & Security and click Open Anyway.",
+        install_second: "Option 2",
+        install_run: "Run this command in Terminal.",
+        install_copy: "Copy",
+        install_copied: "Copied",
+        install_manual: "Copy the selected command manually.",
         chip_apps: "Top Apps",
         chip_pinyin: "Pinyin “wx”",
         chip_json: "Smart JSON",
@@ -1408,6 +1623,66 @@
     const themeIcon = document.getElementById("theme-icon");
     const chips = Array.from(document.querySelectorAll(".demo-chip"));
 
+    document.querySelector(".cta-box").append(document.querySelector(".hero .install").cloneNode(true));
+    const installGuides = document.querySelectorAll(".install");
+
+    function renderInstallGuides() {
+      // Prefer the DMG name. Older snapshots may only have the release tag.
+      const { dmgName, version } = versionState.tao;
+      const renamed = dmgName
+        ? /^Tao(?:[ ._+-]|%20)?Launcher[_-]/i.test(dmgName)
+        : String(version || "").replace(/^v/, "").localeCompare("0.4.8", "en", { numeric: true }) >= 0;
+      // Only use the two known bundle paths in the command.
+      const app = renamed ? "Tao Launcher.app" : "Tao.app";
+      const command = renamed
+        ? 'sudo xattr -cr "/Applications/Tao Launcher.app"'
+        : "sudo xattr -cr /Applications/Tao.app";
+      const locale = lang === "zh" ? "zh-cn" : "en-us";
+      installGuides.forEach((guide) => {
+        guide.querySelector(".install-instruction").textContent = i18n[lang].install_intro.replace("{app}", app);
+        guide.querySelector(".install-code").textContent = command;
+        guide.querySelector(".install-apple").href = `https://support.apple.com/${locale}/102445`;
+      });
+    }
+
+    function setupInstallCopy(guide) {
+      const code = guide.querySelector(".install-code");
+      const button = guide.querySelector(".install-copy");
+      const label = button.querySelector("span");
+      const feedback = guide.querySelector(".install-feedback");
+      let timer;
+
+      function resetCopy() {
+        clearTimeout(timer);
+        button.classList.remove("copied");
+        label.textContent = i18n[lang].install_copy;
+        feedback.hidden = true;
+        const selection = window.getSelection();
+        if (selection && code.contains(selection.anchorNode)) selection.removeAllRanges();
+      }
+
+      button.hidden = false;
+      guide.addEventListener("toggle", () => {
+        if (!guide.open) resetCopy();
+      });
+      langBtn.addEventListener("click", resetCopy);
+      button.addEventListener("click", async () => {
+        resetCopy();
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          if (!guide.open) return;
+          button.classList.add("copied");
+          label.textContent = i18n[lang].install_copied;
+          timer = setTimeout(resetCopy, 2000);
+        } catch {
+          if (!guide.open) return;
+          window.getSelection()?.selectAllChildren(code);
+          feedback.textContent = i18n[lang].install_manual;
+          feedback.hidden = false;
+        }
+      });
+    }
+
     function esc(str) {
       return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
     }
@@ -1430,6 +1705,7 @@
       document.querySelectorAll("[data-download-link]").forEach((el) => {
         el.href = versionState.tao.downloadUrl || versionState.tao.releaseUrl;
       });
+      renderInstallGuides();
 
       if (versionState.plugins.version) {
         plugPill.textContent = versionState.plugins.version;
@@ -1597,6 +1873,7 @@
     langBtn.addEventListener("click", () => applyLang(lang === "zh" ? "en" : "zh"));
     themeBtn.addEventListener("click", () => applyTheme(root.dataset.theme === "dark" ? "light" : "dark"));
 
+    installGuides.forEach(setupInstallCopy);
     applyTheme(window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
     applyLang("zh");
     void loadVersions();
