@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T01:10:42Z",
+  "updatedAt": "2026-12-24T07:14:14Z",
   "tao": {
     "version": "v0.4.8",
     "releaseUrl": "https://github.com/tao-launcher/tao-launcher/releases/tag/v0.4.8",
@@ -9,8 +9,8 @@
     "publishedAt": "2026-12-21T03:46:29Z"
   },
   "plugins": {
-    "version": "v0.8.2",
-    "releaseUrl": "https://github.com/tao-launcher/tao-plugins/releases/tag/v0.8.2",
+    "version": "v0.8.3",
+    "releaseUrl": "https://github.com/tao-launcher/tao-plugins/releases/tag/v0.8.3",
     "items": [
       {
         "id": "com.tao.calc-pad",
@@ -45,7 +45,7 @@
       {
         "id": "com.tao.stock-monitor",
         "name": "股票与加密货币",
-        "version": "1.1.1",
+        "version": "1.1.2",
         "description": "搜索 A股、港股、美股与加密货币（中英文/代码），加入自选实时监控价格、走势与涨跌幅。"
       },
       {
