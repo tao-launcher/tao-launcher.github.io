@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T01:08:34Z",
+  "updatedAt": "2026-12-26T07:03:57Z",
   "tao": {
     "version": "v0.4.8",
     "releaseUrl": "https://github.com/tao-launcher/tao-launcher/releases/tag/v0.4.8",
@@ -9,8 +9,8 @@
     "publishedAt": "2026-12-21T03:46:29Z"
   },
   "plugins": {
-    "version": "v0.8.3",
-    "releaseUrl": "https://github.com/tao-launcher/tao-plugins/releases/tag/v0.8.3",
+    "version": "v0.9.0",
+    "releaseUrl": "https://github.com/tao-launcher/tao-plugins/releases/tag/v0.9.0",
     "items": [
       {
         "id": "com.tao.calc-pad",
@@ -41,6 +41,12 @@
         "name": "JSON 格式化",
         "version": "1.3.1",
         "description": "在同一编辑框内格式化、压缩、校验 JSON 并逐层增减转义。窗口高度随内容调整，支持撤销、重做与本地草稿。"
+      },
+      {
+        "id": "com.tao.news-flash",
+        "name": "实时速看",
+        "version": "1.0.0",
+        "description": "聚合国内要闻、财经 7×24 电报、科技、AI、GitHub 飙升与全网热榜的极简新闻速看插件，支持拖拽调序、关键词追踪与自定义 RSS。"
       },
       {
         "id": "com.tao.stock-monitor",
