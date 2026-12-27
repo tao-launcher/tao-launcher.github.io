@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T07:01:40Z",
+  "updatedAt": "2026-12-27T12:57:05Z",
   "tao": {
     "version": "v0.4.8",
     "releaseUrl": "https://github.com/tao-launcher/tao-launcher/releases/tag/v0.4.8",
@@ -9,8 +9,8 @@
     "publishedAt": "2026-12-21T03:46:29Z"
   },
   "plugins": {
-    "version": "v0.9.1",
-    "releaseUrl": "https://github.com/tao-launcher/tao-plugins/releases/tag/v0.9.1",
+    "version": "v0.9.2",
+    "releaseUrl": "https://github.com/tao-launcher/tao-plugins/releases/tag/v0.9.2",
     "items": [
       {
         "id": "com.tao.calc-pad",
@@ -45,7 +45,7 @@
       {
         "id": "com.tao.news-flash",
         "name": "实时速看",
-        "version": "1.1.0",
+        "version": "1.1.1",
         "description": "聚合国内要闻、财经、科技、AI、GitHub 飙升与全网热榜的极简新闻速看插件，新闻正文实时联网拉取，支持拖拽调序与自定义板块。"
       },
       {
